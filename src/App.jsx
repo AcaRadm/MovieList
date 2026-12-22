@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import MovieDetails from './components/MovieDetails'
 import Search from './components/Search'
 import Spinner from './components/Spinner'
@@ -76,17 +76,17 @@ const App = () => {
   }, [searchTerm])
 
   // Fetch trending movies from Appwrite
-  const loadTrendingMovies = async () => {
+  const loadTrendingMovies = useCallback(async () => {
     try {
       const movies = await getTrendingMovies()
       setTrendingMovies(movies)
     } catch (error) {
       console.error('Error fetching trending movies:', error)
     }
-  }
+  }, [])
 
   // Fetch movies from TMDB
-  const fetchMovies = async (query = '') => {
+  const fetchMovies = useCallback(async (query = '') => {
     setIsLoading(true)
     setErrorMessage('')
 
@@ -115,17 +115,17 @@ const App = () => {
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [loadTrendingMovies])
 
   // Fetch movies when search changes
   useEffect(() => {
     fetchMovies(debounceSearchTerm)
-  }, [debounceSearchTerm])
+  }, [debounceSearchTerm, fetchMovies])
 
   // Load trending movies on startup
   useEffect(() => {
     loadTrendingMovies()
-  }, [])
+  }, [loadTrendingMovies])
 
   return (
     <main>
